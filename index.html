@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 9: Các Hàm Của Mạch Logic Tổ Hợp: Bộ Cộng / Bộ Giải Mã</title>
+    <style>
+        :root {
+            --primary: #0284c7; /* Phenikaa blue tone */
+            --primary-light: #e0f2fe;
+            --primary-dark: #0369a1;
+            --secondary: #475569;
+            --success: #16a34a;
+            --warning: #ca8a04;
+            --warning-light: #fef08a;
+            --danger: #dc2626;
+            --danger-light: #fee2e2;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --code-bg: #f1f5f9;
+            --led-off: #cbd5e1;
+            --led-on-red: #ef4444;
+            --led-on-green: #22c55e;
+        }
+
+        [data-theme="dark"] {
+            --primary: #38bdf8;
+            --primary-light: #0c4a6e;
+            --primary-dark: #7dd3fc;
+            --secondary: #94a3b8;
+            --success: #22c55e;
+            --warning: #eab308;
+            --warning-light: #713f12;
+            --danger: #ef4444;
+            --danger-light: #7f1d1d;
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --border: #334155;
+            --code-bg: #020617;
+            --led-off: #475569;
+        }
+
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+            position: relative;
+        }
+
+        .copyright-badge {
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 1rem;
+            border: 1px solid var(--primary);
+        }
+
+        h1 { color: var(--primary); font-size: 2.2rem; margin-bottom: 0.5rem; line-height: 1.2; }
+        h2 { color: var(--primary); font-size: 1.6rem; margin-top: 2.5rem; border-bottom: 2px solid var(--primary-light); padding-bottom: 0.5rem; }
+        h3 { color: var(--text-main); font-size: 1.3rem; margin-top: 2rem; }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border);
+            transition: transform 0.2s;
+        }
+        
+        .card:hover { transform: translateY(-2px); }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .container { padding: 1rem; }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 0.85rem;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        th { background-color: var(--primary-light); color: var(--primary-dark); font-weight: 600; }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1.5rem 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .alert-warning { background-color: var(--warning-light); border-left: 4px solid var(--warning); color: var(--text-main); }
+        .alert-danger { background-color: var(--danger-light); border-left: 4px solid var(--danger); color: var(--text-main); }
+        .alert-info { background-color: var(--primary-light); border-left: 4px solid var(--primary); color: var(--text-main); }
+        .alert svg { width: 24px; height: 24px; flex-shrink: 0; }
+        
+        details {
+            background-color: var(--code-bg);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            margin: 1rem 0;
+            border: 1px solid var(--border);
+        }
+
+        summary {
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--primary);
+            user-select: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        summary::before {
+            content: "▶"; font-size: 0.8em; margin-right: 0.5rem; transition: transform 0.2s;
+        }
+        details[open] summary::before { transform: rotate(90deg); }
+
+        summary:hover { color: var(--primary-dark); }
+        .details-content { padding: 1rem 0; border-top: 1px solid var(--border); margin-top: 0.75rem; }
+
+        .btn-group { position: absolute; top: 0; right: 0; display: flex; gap: 0.5rem; }
+        button {
+            background-color: var(--primary); color: white; border: none;
+            padding: 0.5rem 1rem; border-radius: 0.375rem; cursor: pointer;
+            font-weight: 600; display: flex; align-items: center; gap: 0.5rem;
+            transition: background-color 0.2s;
+        }
+        button:hover { background-color: var(--primary-dark); }
+
+        .step-list { counter-reset: step-counter; list-style-type: none; padding-left: 0; }
+        .step-list li { position: relative; padding-left: 3rem; margin-bottom: 1.5rem; background: var(--bg-card); padding: 1rem 1rem 1rem 3.5rem; border-radius: 8px; border: 1px solid var(--border); }
+        .step-list li::before {
+            content: counter(step-counter); counter-increment: step-counter;
+            position: absolute; left: 1rem; top: 1rem;
+            width: 1.8rem; height: 1.8rem; border-radius: 50%;
+            background-color: var(--primary); color: white;
+            display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem;
+        }
+
+        .instructor-note {
+            background: repeating-linear-gradient(45deg, var(--warning-light), var(--warning-light) 10px, var(--bg-card) 10px, var(--bg-card) 20px);
+            border: 2px dashed var(--warning);
+        }
+        
+        .blank-input {
+            display: inline-block; width: 60px; height: 30px; border-bottom: 2px dashed var(--secondary);
+        }
+
+        svg.diagram { width: 100%; max-width: 500px; height: auto; display: block; margin: 1rem auto; background: var(--bg-card); border-radius: 8px; border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        
+        .simulator {
+            background-color: var(--code-bg);
+            border: 2px solid var(--primary-light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            text-align: center;
+        }
+        .sim-title { font-weight: bold; color: var(--primary); margin-bottom: 1rem; }
+        .sim-board { display: flex; justify-content: space-between; align-items: center; max-width: 500px; margin: 0 auto; gap: 1rem; }
+        .sim-col { display: flex; flex-direction: column; gap: 1rem; align-items: center; }
+        .sim-switch {
+            width: 50px; height: 50px; border-radius: 8px; border: 2px solid var(--border);
+            background: var(--bg-card); font-size: 1.5rem; font-weight: bold; cursor: pointer;
+            display: flex; justify-content: center; align-items: center; color: var(--text-main);
+            box-shadow: 0 4px 0 var(--border); transition: all 0.1s; user-select: none;
+        }
+        .sim-switch:active { transform: translateY(4px); box-shadow: 0 0 0 var(--border); }
+        .sim-block {
+            background: var(--primary-light); color: var(--primary-dark); padding: 1rem 2rem;
+            border-radius: 8px; font-weight: bold; border: 2px solid var(--primary);
+        }
+        .sim-led-group { display: flex; align-items: center; gap: 0.5rem; font-weight: bold; }
+        .sim-led {
+            width: 24px; height: 24px; border-radius: 50%; background: var(--led-off);
+            border: 2px solid var(--border); transition: all 0.2s;
+        }
+        .led-red { background: var(--led-on-red); box-shadow: 0 0 10px var(--led-on-red); border-color: transparent; }
+        .led-green { background: var(--led-on-green); box-shadow: 0 0 10px var(--led-on-green); border-color: transparent; }
+
+        @media print {
+            body { background-color: white; color: black; }
+            .btn-group, details[open] summary, .instructor-note, .simulator { display: none !important; }
+            details { display: block; background: none; border: none; }
+            .details-content { display: block !important; }
+            .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+            h2 { page-break-after: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="btn-group">
+            <button onclick="toggleTheme()" id="theme-btn">🌓 Giao Diện</button>
+            <button onclick="window.print()">🖨️ In PDF</button>
+        </div>
+        
+        <div class="copyright-badge">
+            Khoa Điện-Điện Tử, Trường Kỹ Thuật Phenikaa, ĐH Phenikaa
+        </div>
+        
+        <h1>Lab 9: Các Hàm Của Mạch Logic Tổ Hợp</h1>
+        <h3>Bộ Cộng (Adder) & Bộ Giải Mã (Decoder)</h3>
+        <p style="color: var(--text-muted); font-style: italic;">Giảng viên: ThS. Đinh Văn Nam</p>
+        
+        <div class="grid-2" style="margin-top: 2rem; text-align: left;">
+            <div class="card" style="margin-bottom: 0;">
+                <p>⏱️ <strong>Thời lượng dự kiến:</strong> 2–3 giờ</p>
+                <p>📈 <strong>Độ khó:</strong> Trung bình</p>
+            </div>
+            <div class="card" style="margin-bottom: 0;">
+                <p>🧠 <strong>Kiến thức tiên quyết:</strong> Cổng logic cơ bản (AND, OR, NOT, XOR), Bảng chân trị, Đại số Boolean.</p>
+            </div>
+        </div>
+    </header>
+
+    <section>
+        <h2>1. Bức Tranh Toàn Cảnh (The Big Picture)</h2>
+        <div class="card">
+            <p><strong>Phòng thí nghiệm này nói về cái gì?</strong></p>
+            <p>Máy tính không "biết" đếm hay cộng trừ như con người. Nó chỉ hiểu tín hiệu điện (HIGH/LOW hay 1/0). Vậy làm thế nào để cộng hai con số chỉ bằng điện? Trong bài lab này, chúng xuất ta sẽ lắp ráp các cổng logic (XOR, AND, OR) để tạo thành <strong>Bộ cộng (Adder)</strong> - khối nền tảng của mọi đơn vị số học và logic (ALU) bên trong CPU.</p>
+            <p>Bên cạnh đó, chúng ta sẽ tìm hiểu <strong>Bộ giải mã (Decoder)</strong>. Hãy tưởng tượng CPU cần chọn 1 trong 4 chip nhớ. Nó không thể dùng 4 dây điều khiển riêng biệt vì tốn không gian. Thay vào đó, nó gửi mã nhị phân 2-bit (ví dụ: 10) vào Decoder, và Decoder sẽ tự động "dịch" mã đó để kích hoạt đúng 1 đường dây tương ứng (One-hot output). Đây là cốt lõi của việc định tuyến dữ liệu trong hệ thống số.</p>
+        </div>
+    </section>
+
+    <section>
+        <h2>2. Mục Tiêu Học Tập (Learning Outcomes)</h2>
+        <div class="card">
+            <p>Sau khi hoàn thành bài thực hành này, sinh viên có khả năng:</p>
+            <ul>
+                <li><strong>Hiểu (Understand):</strong> Giải thích được nguyên lý hoạt động của mạch Half-Adder, Full-Adder và Decoder thông qua đại số Boolean và bảng chân trị.</li>
+                <li><strong>Làm (Do):</strong> Thiết kế, lắp ráp và đo đạc thực tế các mạch số học từ IC cổng logic cơ bản (74LS86, 74LS08, 74LS32) và IC giải mã chuyên dụng.</li>
+                <li><strong>Vận dụng (Apply):</strong> Liên hệ được vai trò của mạch Full-Adder trong tính toán nhiều bit và Decoder trong giải mã địa chỉ thiết bị ngoại vi.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <h2>3. Chuẩn Bị Trước Lab (Pre-Lab Checklist)</h2>
+        <div class="card">
+            <p>Trước khi cấp nguồn làm thật, hãy tự kiểm tra sự chuẩn bị của bản thân:</p>
+            <ol>
+                <li><input type="checkbox"> Đã xem sơ đồ chân (pinout) của IC 74LS86 (XOR), 74LS08 (AND), 74LS32 (OR).</li>
+                <li><input type="checkbox"> Đã hiểu rõ sự khác biệt giữa <strong>Sum (Tổng)</strong> và <strong>Carry (Số nhớ)</strong>.</li>
+                <li><input type="checkbox"> Đã phân biệt được ngõ ra của bộ giải mã: Mức tích cực cao (Active-HIGH) vs. Mức tích cực thấp (Active-LOW).</li>
+                <li><input type="checkbox"> <strong>Nhiệm vụ nháp:</strong> Viết phương trình Boolean cho ngõ ra Sum của Half-Adder ra giấy nháp.</li>
+            </ol>
+        </div>
+    </section>
+
+    <section>
+        <h2>4. An Toàn Và Quy Tắc Cấp Nguồn</h2>
+        <div class="alert alert-danger">
+            <span>⚠️</span>
+            <div>
+                <strong>Cảnh báo an toàn IC (Rất quan trọng):</strong>
+                <ul style="margin-top: 0.5rem; margin-bottom: 0;">
+                    <li>Luôn cấp nguồn +5V cho VCC (chân 14) và 0V cho GND (chân 7) <strong>TRƯỚC</strong> khi đưa tín hiệu vào.</li>
+                    <li><strong>Cắm ngược cực nguồn IC sẽ làm IC cháy nổ và hỏng ngay lập tức!</strong></li>
+                    <li><strong>Ngõ vào nổi (Floating inputs):</strong> Đối với họ IC TTL (74LSxx), chân ngõ vào nếu để trống (không cắm dây) sẽ tự động bị hiểu là mức HIGH (1), gây nhiễu toàn bộ mạch. Luôn nối chúng xuống GND (0) qua trở hoặc công tắc.</li>
+                    <li>Luôn TẮT NGUỒN trước khi rút/cắm thay đổi sơ đồ mạch điện.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>5. Lý Thuyết & Trải Nghiệm Mô Phỏng (Interactive)</h2>
+        
+        <h3>5.1. Mạch Half-Adder (Bộ cộng bán phần)</h3>
+        <p>Mạch Half-Adder cộng hai bit (A và B). Nó sinh ra hai ngõ ra: <strong>Sum (Tổng)</strong> và <strong>Carry (Số nhớ)</strong>.</p>
+        <ul>
+            <li><strong>Sum (Tổng):</strong> Dùng cổng <strong>XOR</strong> (A ⊕ B). Đèn sáng khi A và B khác nhau (ví dụ: 0 + 1 = 1).</li>
+            <li><strong>Carry (Số nhớ):</strong> Dùng cổng <strong>AND</strong> (A • B). Đèn sáng chỉ khi cả A và B đều bằng 1 (tức là 1 + 1 = 0 nhớ 1).</li>
+        </ul>
+
+        <!-- Interactive Simulator: Half Adder -->
+        <div class="simulator">
+            <div class="sim-title">🎮 Demo: Trải nghiệm Half-Adder trước khi cắm mạch</div>
+            <p style="font-size: 0.9rem; margin-bottom: 1rem;">Click vào các nút công tắc A và B để thay đổi ngõ vào (0/1).</p>
+            <div class="sim-board">
+                <div class="sim-col">
+                    <div style="font-weight: bold; color: var(--text-muted);">Inputs</div>
+                    <div class="sim-switch" id="sw-ha-a" onclick="simHA('A')">0</div>
+                    <div class="sim-switch" id="sw-ha-b" onclick="simHA('B')">0</div>
+                </div>
+                <div class="sim-block">
+                    Half-Adder<br><span style="font-size:0.8em; font-weight:normal;">(XOR & AND)</span>
+                </div>
+                <div class="sim-col" style="align-items: flex-start;">
+                    <div style="font-weight: bold; color: var(--text-muted);">Outputs</div>
+                    <div class="sim-led-group">
+                        <div class="sim-led" id="led-ha-sum"></div> <span>Sum (Σ)</span>
+                    </div>
+                    <div class="sim-led-group">
+                        <div class="sim-led" id="led-ha-carry"></div> <span>Carry (C)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3>5.2. Mạch Decoder 2-sang-4 (Bộ giải mã)</h3>
+        <p>Bộ giải mã nhận 2 bit ngõ vào (A1, A0), tạo ra 2<sup>2</sup> = 4 trạng thái tổ hợp (00, 01, 10, 11). Tùy thuộc vào tổ hợp đó tương ứng với số thập phân nào, <strong>duy nhất 1 đèn LED ở ngõ ra tương ứng sẽ sáng</strong>.</p>
+        
+        <!-- Interactive Simulator: Decoder -->
+        <div class="simulator">
+            <div class="sim-title">🎮 Demo: Trải nghiệm Decoder (Active-HIGH)</div>
+            <p style="font-size: 0.9rem; margin-bottom: 1rem;">Mã hóa A1A0 tương đương giá trị thập phân nào thì ngõ ra đó được chọn.</p>
+            <div class="sim-board">
+                <div class="sim-col">
+                    <div style="font-weight: bold; color: var(--text-muted);">Inputs (Mã)</div>
+                    <div style="display: flex; gap: 1rem;">
+                        <div class="sim-switch" id="sw-dec-a1" onclick="simDec('A1')">0</div>
+                        <div class="sim-switch" id="sw-dec-a0" onclick="simDec('A0')">0</div>
+                    </div>
+                </div>
+                <div class="sim-block">
+                    2-to-4<br>Decoder
+                </div>
+                <div class="sim-col" style="align-items: flex-start; gap: 0.5rem;">
+                    <div class="sim-led-group"><div class="sim-led" id="led-dec-3"></div> <span>D3 (11)</span></div>
+                    <div class="sim-led-group"><div class="sim-led" id="led-dec-2"></div> <span>D2 (10)</span></div>
+                    <div class="sim-led-group"><div class="sim-led" id="led-dec-1"></div> <span>D1 (01)</span></div>
+                    <div class="sim-led-group"><div class="sim-led led-green" id="led-dec-0"></div> <span>D0 (00)</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>6. Phân Tích Sơ Đồ Khối</h2>
+        
+        <!-- Sơ đồ SVG -->
+        <svg class="diagram" viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100%" height="100%" fill="#ffffff" rx="8"/>
+            <text x="20" y="30" font-family="Arial" font-size="16" font-weight="bold" fill="#0284c7">Sơ đồ khối Half-Adder thực tế</text>
+            
+            <text x="40" y="100" font-family="Arial" font-size="14">A</text>
+            <text x="40" y="160" font-family="Arial" font-size="14">B</text>
+            <line x1="60" y1="95" x2="150" y2="95" stroke="black" stroke-width="2"/>
+            <line x1="60" y1="155" x2="150" y2="155" stroke="black" stroke-width="2"/>
+            
+            <circle cx="100" cy="95" r="4" fill="black"/>
+            <circle cx="120" cy="155" r="4" fill="black"/>
+            
+            <line x1="100" y1="95" x2="100" y2="220" stroke="black" stroke-width="2"/>
+            <line x1="100" y1="220" x2="150" y2="220" stroke="black" stroke-width="2"/>
+            <line x1="120" y1="155" x2="120" y2="260" stroke="black" stroke-width="2"/>
+            <line x1="120" y1="260" x2="150" y2="260" stroke="black" stroke-width="2"/>
+            
+            <rect x="150" y="75" width="80" height="100" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" rx="4"/>
+            <text x="190" y="115" font-family="Arial" font-size="14" font-weight="bold" fill="#0284c7" text-anchor="middle">74LS86</text>
+            <text x="190" y="135" font-family="Arial" font-size="14" font-weight="bold" fill="#0284c7" text-anchor="middle">(XOR)</text>
+            
+            <rect x="150" y="195" width="80" height="90" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" rx="4"/>
+            <text x="190" y="230" font-family="Arial" font-size="14" font-weight="bold" fill="#0284c7" text-anchor="middle">74LS08</text>
+            <text x="190" y="250" font-family="Arial" font-size="14" font-weight="bold" fill="#0284c7" text-anchor="middle">(AND)</text>
+            
+            <line x1="230" y1="125" x2="320" y2="125" stroke="black" stroke-width="2"/>
+            <text x="330" y="130" font-family="Arial" font-size="14" font-weight="bold">Sum (Σ)</text>
+            
+            <line x1="230" y1="240" x2="320" y2="240" stroke="black" stroke-width="2"/>
+            <text x="330" y="245" font-family="Arial" font-size="14" font-weight="bold">Carry (C)</text>
+        </svg>
+
+        <div class="alert alert-info">
+            <span>💡</span>
+            <div>
+                <strong>Lưu ý sự khác biệt giữa Lý thuyết và Thực tế IC (Active Level):</strong><br>
+                Sơ đồ lý thuyết bộ giải mã dùng cổng NOT/AND sẽ tạo ra mức <strong>Active-HIGH</strong> (đèn sáng khi chọn). Tuy nhiên, nếu bạn dùng IC chuyên dụng công nghiệp như <strong>74LS138</strong>, ngõ ra thường được thiết kế là <strong>Active-LOW</strong> (bình thường xuất mức 1, khi được chọn sẽ kéo xuống mức 0). Hãy nhớ kỹ điều này khi đo đạc!
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>7. Danh Sách Linh Kiện (Components & Instruments)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Linh Kiện</th>
+                    <th>Số Lượng</th>
+                    <th>Vai Trò</th>
+                    <th>Lỗi Thường Gặp Cần Tránh</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Nguồn DC 5V & Breadboard</td><td>1</td><td>Cấp nguồn, lắp mạch</td><td>Vượt quá 5.5V hoặc cắm ngược cực điện.</td></tr>
+                <tr><td>IC 74LS86 (XOR)</td><td>1</td><td>Tính Sum (Half/Full-Adder)</td><td>Nhầm chân VCC (14) và GND (7).</td></tr>
+                <tr><td>IC 74LS08 (AND)</td><td>1</td><td>Tính Carry</td><td>Để ngõ vào nổi, không nối dây.</td></tr>
+                <tr><td>IC 74LS32 (OR)</td><td>1</td><td>Tính Carry-out (Full-Adder)</td><td>Cắm sai vị trí hàng rãnh giữa của breadboard.</td></tr>
+                <tr><td>IC 74LS138 / 74LS04</td><td>1</td><td>Thiết kế bộ giải mã</td><td>Quên cấp tín hiệu Enable (E1, E2, E3).</td></tr>
+                <tr><td>LED & Trở 330Ω</td><td>Vài cái</td><td>Hiển thị trạng thái logic</td><td>Cắm ngược cực Anode (+) / Cathode (-) của LED.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>8. Hướng Dẫn Datasheet & Cảnh Báo Chân Kích Hoạt</h2>
+        <div class="card">
+            <details>
+                <summary>⚠️ Cạm bẫy lớn nhất: Các chân Enable của IC 74LS138</summary>
+                <div class="details-content">
+                    <p>IC 74LS138 là bộ giải mã 3-sang-8. Khi dùng làm 2-sang-4, ta nối đất ngõ vào A2. <strong>Sinh viên 90% thất bại ở IC này vì không chú ý các chân Enable (Kích hoạt):</strong></p>
+                    <ul>
+                        <li>Nó có 3 chân Enable: <code>E1 (Active-LOW, chân 4)</code>, <code>E2 (Active-LOW, chân 5)</code>, và <code>E3 (Active-HIGH, chân 6)</code>.</li>
+                        <li><strong>Bắt buộc để IC chạy:</strong> Phải nối chân 4, 5 xuống GND (Mức 0); nối chân 6 lên VCC (Mức 1). Thiếu 1 trong 3 điều kiện, IC sẽ khóa hoàn toàn.</li>
+                    </ul>
+                </div>
+            </details>
+            
+            <details class="instructor-note" style="border-color: var(--primary); background: var(--primary-light);" open>
+                <summary style="color: var(--primary-dark);">🛡️ Lưu Ý Quan Trọng Về Linh Kiện (Dành cho Sinh viên & Giảng viên)</summary>
+                <div class="details-content">
+                    <p>Trong bài Lab này có sự khác biệt giữa lý thuyết và IC thực tế mà sinh viên cần đặc biệt lưu ý:</p>
+                    <ul style="margin-top: 0.5rem;">
+                        <li><strong>Phương án 1 (Lắp mạch bằng cổng rời theo Hình 9.2):</strong> Sử dụng IC 74LS04 (NOT) và 74LS08 (AND). Mạch tạo ra ngõ ra <strong>Tích cực Cao (Active-HIGH)</strong>. Đèn LED tại ngõ ra được chọn sẽ <strong>SÁNG (mức 1)</strong>.</li>
+                        <li><strong>Phương án 2 (Sử dụng IC Giải mã 74LS138):</strong> IC công nghiệp này có thiết kế ngõ ra <strong>Tích cực Thấp (Active-LOW)</strong>. Đèn LED tại ngõ ra được chọn sẽ <strong>TẮT (mức 0)</strong>, các chân còn lại ở mức 1.</li>
+                    </ul>
+                    <p><strong>Khuyến nghị thực hành:</strong> Sinh viên nên ưu tiên lắp mạch bằng cổng logic rời (Phương án 1) để hiểu sâu nguyên lý nền tảng. Nếu bắt buộc phải sử dụng IC 74LS138, sinh viên cần chủ động phân tích sự đảo ngược trạng thái ngõ ra để ghi lại số liệu chính xác vào Bảng 9-C.</p>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <section>
+        <h2>9. Dự Đoán Trước Khi Đo Đạc (Predict First)</h2>
+        <div class="alert alert-warning">
+            <span>🧠</span>
+            <p>Tư duy kỹ sư: Đừng đo mù quáng! Hãy phân tích logic và dự đoán kết quả trước khi bật công tắc nguồn.</p>
+        </div>
+        
+        <div class="card">
+            <p><strong>Câu 1:</strong> Trong mạch Full-Adder, nếu A=1, B=1, và Cin=1, ngõ ra (Sum, Cout) sẽ là gì?</p>
+            <details>
+                <summary>Phân tích logic & Đáp án</summary>
+                <div class="details-content">
+                    Tính tổng: 1 + 1 + 1 = 3 (hệ thập phân).<br>
+                    Số 3 biểu diễn bằng 2 bit nhị phân là <code>11</code>.<br>
+                    Bit bên phải (trọng số thấp) là Sum = 1. Bit bên trái là Carry-out = 1.<br>
+                    <strong>Vậy: Sum = 1, Cout = 1.</strong>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <section>
+        <h2>10. Trình Tự Thực Hành Bảng Cắm (Procedure)</h2>
+        
+        <div class="card">
+            <h3>Phần 1: Lắp Mạch Half-Adder</h3>
+            <ol class="step-list">
+                <li><strong>Đấu nối:</strong> Sử dụng cổng XOR (74LS86) và AND (74LS08) như sơ đồ khối ở Mục 6. Nối A, B với 2 công tắc gạt. Nối ngõ ra qua điện trở 330Ω vào LED.</li>
+                <li><strong>Cấp nguồn:</strong> Cấp +5VDC (chân 14) và GND (chân 7) của các IC. Bật nguồn.</li>
+                <li><strong>Đo đạc:</strong> Cung cấp lần lượt 4 tổ hợp ngõ vào (00, 01, 10, 11). Ghi nhận LED tại Sum và Carry vào Bảng 9-A.</li>
+            </ol>
+        </div>
+
+        <div class="card">
+            <h3>Phần 2: Nâng cấp thành Full-Adder</h3>
+            <ol class="step-list">
+                <li><strong>Đấu nối bổ sung:</strong> Dùng thêm cổng XOR, AND và OR (74LS32) để lắp thành Full-Adder hoàn chỉnh (Hình 9.1b sách giáo trình). Cần 3 công tắc cho A, B, Cin.</li>
+                <li><strong>Đo đạc:</strong> Quét 8 tổ hợp ngõ vào từ (000) đến (111).</li>
+                <li><strong>Ghi chép:</strong> Quan sát trạng thái LED, ghi vào Bảng 9-B. Tắt nguồn ngay sau khi hoàn thành.</li>
+            </ol>
+        </div>
+        
+        <div class="card">
+            <h3>Phần 3: Mạch Giải Mã 2-sang-4 (Decoder)</h3>
+            <ol class="step-list">
+                <li><strong>Lắp mạch:</strong> Lắp mạch sử dụng cổng NOT (74LS04) và AND (74LS08) hoặc IC 74LS138. Đảm bảo cấu hình đúng chân Enable nếu dùng IC.</li>
+                <li><strong>Đo đạc:</strong> Thay đổi ngõ vào A1, A0. Điền kết quả D3, D2, D1, D0 vào Bảng 9-C.</li>
+                <li class="instructor-note">
+                    <strong>Đính chính tài liệu gốc (Bước P-9):</strong> Tài liệu gốc yêu cầu "So sánh bảng Decoder với bảng Full-adder" - Đây là lỗi đánh máy sai lệch của sách. <em>Nhiệm vụ đúng: So sánh Bảng 9-C với Bảng chân trị lý thuyết của Decoder.</em>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section>
+        <h2>11. Bảng Kết Quả Đo Đạc</h2>
+        <p><em>Quy ước điền: '1' (nếu đo ~5V / LED sáng) hoặc '0' (nếu đo ~0V / LED tắt).</em></p>
+        
+        <h3>Bảng 9-A: Half-Adder</h3>
+        <table>
+            <thead><tr><th>A</th><th>B</th><th>Sum (Đo)</th><th>Carry (Đo)</th><th>Khớp Lý Thuyết? (Y/N)</th></tr></thead>
+            <tbody>
+                <tr><td>0</td><td>0</td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td></tr>
+                <tr><td>0</td><td>1</td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td></tr>
+                <tr><td>1</td><td>0</td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td></tr>
+                <tr><td>1</td><td>1</td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td></tr>
+            </tbody>
+        </table>
+
+        <h3 style="margin-top:2rem;">Bảng 9-C: 2-to-4 Decoder</h3>
+        <p style="font-size: 0.9rem; color: var(--warning); margin-bottom: 0.5rem; font-style: italic; background: var(--warning-light); padding: 0.5rem; border-radius: 4px; border-left: 3px solid var(--warning);">
+            <strong>* Chú ý đặc biệt:</strong> Nếu bạn lắp mạch bằng cổng NOT/AND rời, ngõ ra là <strong>Active-HIGH</strong> (được chọn sẽ ở mức 1). Nếu bạn sử dụng IC 74LS138, ngõ ra là <strong>Active-LOW</strong> (được chọn sẽ ở mức 0, các chân còn lại bằng 1). Hãy ghi chính xác mức logic bạn đo được từ thực tế!
+        </p>
+        <table>
+            <thead><tr><th>A1</th><th>A0</th><th>D3</th><th>D2</th><th>D1</th><th>D0</th><th>Output nào được chọn?</th></tr></thead>
+            <tbody>
+                <tr><td>0</td><td>0</td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input" style="width: 150px;"></span></td></tr>
+                <tr><td>0</td><td>1</td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input" style="width: 150px;"></span></td></tr>
+                <tr><td>1</td><td>0</td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input" style="width: 150px;"></span></td></tr>
+                <tr><td>1</td><td>1</td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input"></span></td><td><span class="blank-input" style="width: 150px;"></span></td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>12. Hướng Dẫn Sửa Lỗi (Debugging Guide)</h2>
+        <p>Mạch chạy sai? Khoan gọi giảng viên, hãy rèn luyện kỹ năng tự tìm lỗi của một Kỹ sư:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Triệu Chứng</th>
+                    <th>Nguyên Nhân Khả Dĩ</th>
+                    <th>Cách Kiểm Tra & Khắc Phục</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>LED hoàn toàn không sáng</td>
+                    <td>Quên cấp VCC/GND cho IC, hoặc LED cắm ngược.</td>
+                    <td>Dùng đồng hồ (DMM) đo áp trực tiếp tại chân 14 và 7 của IC. Đảo chiều LED.</td>
+                </tr>
+                <tr>
+                    <td>Kết quả chập chờn, nhiễu</td>
+                    <td>Ngõ vào bị nổi (Floating).</td>
+                    <td>Đảm bảo mọi chân đầu vào phải được nối cứng với VCC (hoặc qua trở) hoặc GND. Không để lơ lửng.</td>
+                </tr>
+                <tr>
+                    <td>(Decoder) Tất cả LED đều tắt / sáng đều</td>
+                    <td>Chưa cấp đúng điều kiện Enable.</td>
+                    <td>Kiểm tra chân 4, 5 (GND) và 6 (VCC) của IC 74LS138.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>13. Câu Hỏi Đánh Giá (Concept Questions)</h2>
+        <div class="card">
+            <ol>
+                <li>Tại sao cổng <strong>XOR</strong> lại là thành phần cốt lõi để tính toán "Tổng" (Sum) trong mạch nhị phân?</li>
+                <li>Điều gì sẽ xảy ra nếu ta vô tình dùng cổng <strong>OR</strong> thay thế cho <strong>XOR</strong> trong mạch Half-Adder? Lỗi sẽ xuất hiện ở trạng thái ngõ vào nào?</li>
+                <li><strong>Ứng dụng thực tế:</strong> Giải thích ngắn gọn cách CPU sử dụng Decoder để lựa chọn giao tiếp với RAM thay vì Ổ cứng dựa trên mã địa chỉ.</li>
+            </ol>
+        </div>
+    </section>
+
+    <section>
+        <div class="grid-2">
+            <div class="card">
+                <h3 style="margin-top:0;">Thử Thách Kỹ Sư (Mini Challenge) 🚀</h3>
+                <p>Bạn đã có 1 mạch Full-Adder trên tay. Nếu được cấp thêm 1 mạch Full-Adder nữa, làm thế nào để ghép chúng lại tạo thành bộ cộng 2-bit (cộng số A1A0 với B1B0)?</p>
+                <p><em>Yêu cầu: Vẽ sơ đồ khối kết nối, chỉ rõ đường đi của cờ nhớ (C_out của mạch 1 nối vào đâu của mạch 2).</em></p>
+            </div>
+            
+            <div class="card">
+                <h3 style="margin-top:0;">Tiêu Chí Đánh Giá (Rubric)</h3>
+                <details>
+                    <summary>Xem thang điểm chi tiết</summary>
+                    <div class="details-content">
+                        <ul style="padding-left: 1.5rem; margin-bottom: 0;">
+                            <li><strong>[2đ] Pre-lab:</strong> Chuẩn bị tốt.</li>
+                            <li><strong>[3đ] Kỹ năng:</strong> Lắp mạch chính xác, gọn, an toàn.</li>
+                            <li><strong>[2đ] Dữ liệu:</strong> Bảng kết quả đúng logic thực tế.</li>
+                            <li><strong>[3đ] Báo cáo:</strong> Trả lời sâu sắc câu hỏi & Mini challenge.</li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="card" style="background-color: var(--primary-light); border-left: 5px solid var(--primary); margin-top: 2rem;">
+            <h2 style="border: none; margin-top: 0; color: var(--primary-dark);">Từ Phòng Thí Nghiệm Đến Tư Duy Hệ Thống</h2>
+            <p>Bài thực hành hôm nay dạy bạn tư duy <strong>Trừu tượng hóa (Abstraction)</strong>.</p>
+            <p>Hôm nay bạn dùng các cổng AND/XOR rời rạc để tạo bộ cộng. Ngày mai, bạn sẽ coi toàn bộ mạch này là một "Hộp Đen Full-Adder". Rồi bạn lấy hàng chục hộp đen Full-Adder ghép lại thành bộ số học ALU. Cuối cùng, ghép ALU với Decoder, bạn có hình hài của một Bộ vi xử lý (Microprocessor).</p>
+            <p>Đó chính là cách kỹ sư điện tử xây dựng nên thế giới công nghệ: Bắt đầu từ những quy luật nhị phân cơ bản và ghép nối chúng một cách hoàn hảo, không có sai số.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="text-align:center; padding: 2rem; border-top: 1px solid var(--border); margin-top: 3rem; color: var(--text-muted); font-size: 0.9rem;">
+        <p><strong>Bản quyền nội dung thuộc về Khoa Điện-Điện Tử, Trường Kỹ Thuật Phenikaa, Đại Học Phenikaa</strong></p>
+        <p>Giảng viên biên soạn: ThS. Đinh Văn Nam</p>
+    </footer>
+
+</div>
+
+<script>
+    // Logic cho Giao diện Tối/Sáng
+    function toggleTheme() {
+        const body = document.body;
+        const currentTheme = body.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        body.setAttribute('data-theme', newTheme);
+        const btn = document.getElementById('theme-btn');
+        btn.innerHTML = newTheme === 'dark' ? '☀️ Giao Diện Sáng' : '🌓 Giao Diện Tối';
+    }
+
+    // Logic mô phỏng Half-Adder
+    let stateHA = { A: 0, B: 0 };
+    function simHA(input) {
+        stateHA[input] = 1 - stateHA[input]; // Toggle 0 <-> 1
+        
+        // Update UI Text
+        document.getElementById(`sw-ha-${input.toLowerCase()}`).innerText = stateHA[input];
+        
+        // Logic Calculation
+        let sum = stateHA.A ^ stateHA.B; // XOR
+        let carry = stateHA.A & stateHA.B; // AND
+        
+        // Update LEDs
+        document.getElementById('led-ha-sum').className = sum ? 'sim-led led-green' : 'sim-led';
+        document.getElementById('led-ha-carry').className = carry ? 'sim-led led-red' : 'sim-led';
+    }
+
+    // Logic mô phỏng 2-to-4 Decoder (Active-High Demo)
+    let stateDec = { A1: 0, A0: 0 };
+    function simDec(input) {
+        stateDec[input] = 1 - stateDec[input];
+        document.getElementById(`sw-dec-${input.toLowerCase()}`).innerText = stateDec[input];
+        
+        // Calculate decimal value (0 to 3)
+        let value = (stateDec.A1 * 2) + stateDec.A0;
+        
+        // Reset all LEDs
+        for(let i=0; i<=3; i++) {
+            document.getElementById(`led-dec-${i}`).className = 'sim-led';
+        }
+        
+        // Turn on the selected LED
+        document.getElementById(`led-dec-${value}`).className = 'sim-led led-green';
+    }
+</script>
+
+</body>
+</html>
